@@ -216,9 +216,10 @@ func (c *Consumer) source(
 		}
 	}
 
-	if match.sourcesInd >= 0 {
-		source = m.Sources[match.sourcesInd]
+	if match.sourcesInd < 0 || int(match.sourcesInd) >= len(m.Sources) {
+		return
 	}
+	source = m.Sources[match.sourcesInd]
 	if match.namesInd >= 0 {
 		name = m.name(int(match.namesInd))
 	}
