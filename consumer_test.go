@@ -83,6 +83,63 @@ func TestSourceWithEmptySourceMap(t *testing.T) {
 	}
 }
 
+func TestSourceOutOfRangeSourceIndex(t *testing.T) {
+	smap, err := sourcemap.Parse("", []byte(`{"version":3,"sources":[],"names":[],"mappings":"AAAA"}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	_, _, _, _, ok := smap.Source(1, 0)
+	if ok {
+		t.Error("it is unexpected to match an out-of-range source index")
+	}
+}
+
+func TestIndexedSourceOutOfRangeSourceIndex(t *testing.T) {
+	smap, err := sourcemap.Parse("", []byte(`{
+  "version": 3,
+  "sections": [{
+    "offset": {"line": 0, "column": 0},
+    "map": {
+      "version": 3,
+      "sources": [],
+      "names": [],
+      "mappings": "AAAA"
+    }
+  }]
+}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	_, _, _, _, ok := smap.Source(1, 0)
+	if ok {
+		t.Error("it is unexpected to match an out-of-range source index")
+	}
+}
+
+func TestSourceGeneratedColumnOnlyEmptySources(t *testing.T) {
+	smap, err := sourcemap.Parse("", []byte(`{"version":3,"sources":[],"mappings":"A"}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	_, _, _, _, ok := smap.Source(1, 0)
+	if ok {
+		t.Error("it is unexpected to match an out-of-range source index")
+	}
+}
+
+func TestSourceOutOfRangeNameIndex(t *testing.T) {
+	smap, err := sourcemap.Parse("", []byte(`{"version":3,"sources":["one.js"],"names":["bar"],"mappings":"AAAAC"}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	test := &sourceMapTest{1, 0, "one.js", "", 1, 0}
+	test.assert(t, smap)
+}
+
 func TestSourceMap(t *testing.T) {
 	testSourceMap(t, sourceMapJSON)
 }
